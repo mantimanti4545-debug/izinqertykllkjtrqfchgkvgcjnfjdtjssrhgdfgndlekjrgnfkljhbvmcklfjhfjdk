@@ -1,0 +1,762 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🚀 ULTRA Aile Bütçe Pro</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+:root {
+    --primary: #10b981;
+    --primary-dark: #059669;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --success: #10b981;
+    --bg-primary: #0f172a;
+    --bg-secondary: #1e293b;
+    --glass: rgba(255,255,255,0.08);
+    --glass-hover: rgba(255,255,255,0.12);
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --border: rgba(255,255,255,0.1);
+    --shadow: 0 20px 25px -5px rgba(0,0,0,0.3);
+    --shadow-lg: 0 25px 50px -12px rgba(0,0,0,0.4);
+}
+
+body {
+    margin: 0;
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: linear-gradient(135deg, var(--bg-primary) 0%, #1e293b 50%, #334155 100%);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.container {
+    max-width: 450px;
+    margin: 0 auto;
+    padding: 20px 15px;
+    min-height: 100vh;
+}
+
+.header {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--primary), #34d399);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin: 0 0 8px 0;
+}
+
+.header p {
+    color: var(--text-secondary);
+    font-size: 14px;
+    margin: 0;
+}
+
+.balance-card {
+    background: linear-gradient(135deg, rgba(16,185,129,0.15), rgba(16,185,129,0.05));
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(16,185,129,0.2);
+    padding: 30px 25px;
+    border-radius: 24px;
+    text-align: center;
+    margin-bottom: 25px;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+}
+
+.balance-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--primary), transparent);
+}
+
+.balance {
+    font-size: 40px;
+    font-weight: 700;
+    margin: 0 0 12px 0;
+    line-height: 1.1;
+}
+
+.balance.positive { color: var(--primary); }
+.balance.negative { 
+    color: var(--danger); 
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.balance-change {
+    font-size: 14px;
+    font-weight: 500;
+    opacity: 0.9;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.stat {
+    text-align: center;
+    padding: 12px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 12px;
+    font-size: 13px;
+}
+
+.stat-value {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--primary);
+}
+
+.glass-card {
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 24px;
+    margin-bottom: 20px;
+    box-shadow: var(--shadow);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card:hover {
+    background: var(--glass-hover);
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.form-group {
+    margin-bottom: 16px;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    margin-bottom: 8px;
+}
+
+.input-wrapper {
+    position: relative;
+}
+
+input, select {
+    width: 100%;
+    padding: 16px 20px;
+    background: rgba(15,23,42,0.85);
+    border: 2px solid transparent;
+    border-radius: 16px;
+    color: var(--text-primary);
+    font-size: 16px;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+    font-family: inherit;
+}
+
+input:focus, select:focus {
+    outline: none;
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(16,185,129,0.15);
+    background: rgba(15,23,42,0.95);
+}
+
+input::placeholder {
+    color: var(--text-secondary);
+}
+
+.btn {
+    width: 100%;
+    padding: 18px;
+    border: none;
+    border-radius: 16px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    font-family: inherit;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.btn::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s;
+}
+
+.btn:hover::before {
+    left: 100%;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: white;
+    box-shadow: 0 10px 30px rgba(16,185,129,0.3);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 20px 40px rgba(16,185,129,0.4);
+}
+
+.btn-secondary {
+    background: rgba(71,85,105,0.6);
+    color: var(--text-primary);
+    border: 1px solid var(--border);
+}
+
+.btn-danger {
+    background: linear-gradient(135deg, var(--danger), #dc2626);
+    color: white;
+}
+
+.btn-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.btn-small {
+    padding: 12px 8px;
+    font-size: 14px;
+}
+
+.search-section {
+    position: sticky;
+    top: 20px;
+    z-index: 10;
+    margin-bottom: 20px;
+}
+
+.chart-container {
+    height: 200px;
+    margin-bottom: 20px;
+}
+
+#chart {
+    max-height: 100%;
+}
+
+.list-item {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.3s ease;
+    backdrop-filter: blur(10px);
+}
+
+.list-item:hover {
+    background: rgba(255,255,255,0.06);
+    transform: translateX(4px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+
+.list-content {
+    flex: 1;
+}
+
+.list-title {
+    font-weight: 600;
+    font-size: 16px;
+    margin: 0 0 4px 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.list-tags {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.tag {
+    font-size: 11px;
+    font-weight: 500;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: rgba(71,85,105,0.6);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.tag.income { background: rgba(16,185,129,0.2); color: var(--primary); }
+.tag.expense { background: rgba(239,68,68,0.2); color: var(--danger); }
+
+.list-meta {
+    font-size: 13px;
+    color: var(--text-secondary);
+}
+
+.delete-btn {
+    background: rgba(239,68,68,0.8);
+    border: none;
+    color: white;
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 16px;
+    font-weight: bold;
+    transition: all 0.3s ease;
+    flex-shrink: 0;
+}
+
+.delete-btn:hover {
+    background: var(--danger);
+    transform: scale(1.1);
+}
+
+.empty-state {
+    text-align: center;
+    padding: 40px 20px;
+    color: var(--text-secondary);
+}
+
+.empty-state svg {
+    width: 80px;
+    height: 80px;
+    opacity: 0.5;
+    margin-bottom: 16px;
+}
+
+.loading {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    border-top-color: var(--primary);
+    animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+@media (max-width: 480px) {
+    .container { padding: 15px 10px; }
+    .balance { font-size: 32px; }
+    .form-row { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+    <div class="header">
+        <h1>🚀 ULTRA Aile Bütçe</h1>
+        <p>Tüm verileriniz <strong>güvenli</strong> kaydedildi</p>
+    </div>
+
+    <div class="balance-card">
+        <div class="balance" id="balance">0₺</div>
+        <div class="balance-change" id="balanceChange">Bu ayki değişim</div>
+        <div class="stats-grid">
+            <div class="stat">
+                <div class="stat-value" id="totalIncome">0₺</div>
+                <div>Gelir</div>
+            </div>
+            <div class="stat">
+                <div class="stat-value" id="totalExpense">0₺</div>
+                <div>Gider</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div class="form-row">
+            <div class="form-group">
+                <label>Açıklama</label>
+                <div class="input-wrapper">
+                    <input id="text" placeholder="Market alışverişi..." autocomplete="off">
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Tutar</label>
+                <input id="amount" type="number" placeholder="0" min="0" step="0.01" autocomplete="off">
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Tür</label>
+                <select id="type">
+                    <option value="income">💰 Gelir</option>
+                    <option value="expense">💸 Gider</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Kişi</label>
+                <select id="person">
+                    <option>👩 Anne</option>
+                    <option>👨 Baba</option>
+                    <option>👦 Çocuk 1</option>
+                    <option>👧 Çocuk 2</option>
+                    <option>🏠 Aile</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="form-row">
+            <div class="form-group">
+                <label>Kategori</label>
+                <select id="category">
+                    <option>📊 Genel</option>
+                    <option>🛒 Market</option>
+                    <option>💡 Fatura</option>
+                    <option>🎮 Eğlence</option>
+                    <option>🚗 Ulaşım</option>
+                    <option>🏠 Ev</option>
+                    <option>💳 Banka</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Tarih</label>
+                <input type="date" id="date">
+            </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="addTransaction()">
+            <span id="addBtnText">➕ İşlem Ekle</span>
+        </button>
+    </div>
+
+    <div class="glass-card search-section">
+        <div class="form-row">
+            <div class="form-group full-width">
+                <label>🔍 Ara & Filtrele</label>
+                <div class="input-wrapper">
+                    <input id="search" placeholder="Açıklama, kategori ara..." autocomplete="off">
+                </div>
+            </div>
+            <input type="month" id="filterMonth" style="margin-top: 12px;">
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div class="chart-container">
+            <canvas id="chart"></canvas>
+        </div>
+    </div>
+
+    <div class="glass-card">
+        <div class="btn-group">
+            <button class="btn btn-secondary btn-small" onclick="exportData()" title="Veri yedekle">
+                💾 Export
+            </button>
+            <button class="btn btn-secondary btn-small" onclick="importData()" title="Veri yükle">
+                📥 Import
+            </button>
+            <button class="btn btn-danger btn-small" onclick="clearAll()" title="Tümünü sil">
+                🗑️ Sıfırla
+            </button>
+        </div>
+    </div>
+
+    <div id="transactionsList"></div>
+</div>
+
+<script>
+class BudgetApp {
+    constructor() {
+        this.items = [];
+        this.filteredItems = [];
+        this.chart = null;
+        this.init();
+    }
+
+    init() {
+        this.loadData();
+        this.bindEvents();
+        this.updateDisplay();
+        this.setTodayDate();
+    }
+
+    loadData() {
+        try {
+            const saved = localStorage.getItem('ultraBudgetData_v2');
+            if (saved) {
+                this.items = JSON.parse(saved);
+                console.log('✅ Veriler başarıyla yüklendi:', this.items.length, 'işlem');
+            }
+        } catch (e) {
+            console.error('Veri yükleme hatası:', e);
+            this.items = [];
+        }
+    }
+
+    saveData() {
+        try {
+            localStorage.setItem('ultraBudgetData_v2', JSON.stringify(this.items));
+        } catch (e) {
+            console.error('Veri kaydetme hatası:', e);
+        }
+    }
+
+    bindEvents() {
+        const inputs = ['text', 'amount', 'type', 'person', 'category', 'date', 'search', 'filterMonth'];
+        inputs.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.addEventListener('input', () => this.debounce(this.updateDisplay, 300));
+                el.addEventListener('change', () => this.updateDisplay());
+            }
+        });
+
+        window.addEventListener('beforeunload', () => this.saveData());
+    }
+
+    debounce(func, wait) {
+        let timeout;
+        return function executedFunction(...args) {
+            const later = () => {
+                clearTimeout(timeout);
+                func(...args);
+            };
+            clearTimeout(timeout);
+            timeout = setTimeout(later, wait);
+        };
+    }
+
+    setTodayDate() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('date').value = today;
+    }
+
+    addTransaction() {
+        const text = document.getElementById('text').value.trim();
+        const amount = parseFloat(document.getElementById('amount').value);
+        const type = document.getElementById('type').value;
+        const person = document.getElementById('person').value;
+        const category = document.getElementById('category').value;
+        const date = document.getElementById('date').value;
+
+        if (!text || isNaN(amount) || amount <= 0) {
+            this.showNotification('❌ Lütfen tüm alanları doldurun!', 'error');
+            return;
+        }
+
+        const transaction = {
+            id: Date.now() + Math.random(),
+            text,
+            amount,
+            type,
+            person,
+            category,
+            date: date || new Date().toISOString().split('T')[0],
+            createdAt: new Date().toISOString()
+        };
+
+        this.items.unshift(transaction); 
+this.clearForm();
+this.updateDisplay();
+this.saveData();
+this.showNotification('✅ İşlem başarıyla eklendi!', 'success');
+    }
+
+    clearForm() {
+        document.getElementById('text').value = '';
+        document.getElementById('amount').value = '';
+        this.setTodayDate();
+    }
+
+    deleteTransaction(id) {
+        if (confirm('Bu işlemi silmek istediğinize emin misiniz?')) {
+            this.items = this.items.filter(item => item.id !== id);
+            this.updateDisplay();
+            this.saveData();
+            this.showNotification('🗑️ İşlem silindi', 'warning');
+        }
+    }
+
+    updateDisplay() {
+        const searchTerm = document.getElementById('search').value.toLowerCase();
+        const filterMonth = document.getElementById('filterMonth').value;
+
+        this.filteredItems = this.items.filter(item => {
+            const matchesSearch = item.text.toLowerCase().includes(searchTerm) || 
+                                 item.category.toLowerCase().includes(searchTerm) ||
+                                 item.person.toLowerCase().includes(searchTerm);
+            const matchesMonth = !filterMonth || item.date.startsWith(filterMonth);
+            return matchesSearch && matchesMonth;
+        });
+
+        this.renderList();
+        this.updateStats();
+        this.updateChart();
+    }
+
+    renderList() {
+        const listElement = document.getElementById('transactionsList');
+        if (this.filteredItems.length === 0) {
+            listElement.innerHTML = `
+                <div class="empty-state">
+                    <p>Henüz işlem bulunamadı.</p>
+                </div>`;
+            return;
+        }
+
+        listElement.innerHTML = this.filteredItems.map(item => `
+            <div class="list-item">
+                <div class="list-content">
+                    <div class="list-title">
+                        ${item.type === 'income' ? '💰' : '💸'} ${item.text}
+                    </div>
+                    <div class="list-tags">
+                        <span class="tag ${item.type}">${item.type === 'income' ? 'Gelir' : 'Gider'}</span>
+                        <span class="tag">${item.person}</span>
+                        <span class="tag">${item.category}</span>
+                    </div>
+                    <div class="list-meta">${item.date} • ${item.amount.toLocaleString('tr-TR')}₺</div>
+                </div>
+                <button class="delete-btn" onclick="app.deleteTransaction(${item.id})">×</button>
+            </div>
+        `).join('');
+    }
+
+    updateStats() {
+        const totalIncome = this.filteredItems
+            .filter(i => i.type === 'income')
+            .reduce((sum, i) => sum + i.amount, 0);
+        
+        const totalExpense = this.filteredItems
+            .filter(i => i.type === 'expense')
+            .reduce((sum, i) => sum + i.amount, 0);
+
+        const balance = totalIncome - totalExpense;
+
+        document.getElementById('totalIncome').innerText = totalIncome.toLocaleString('tr-TR') + '₺';
+        document.getElementById('totalExpense').innerText = totalExpense.toLocaleString('tr-TR') + '₺';
+        
+        const balanceEl = document.getElementById('balance');
+        balanceEl.innerText = balance.toLocaleString('tr-TR') + '₺';
+        balanceEl.className = 'balance ' + (balance >= 0 ? 'positive' : 'negative');
+    }
+
+    updateChart() {
+        const ctx = document.getElementById('chart').getContext('2d');
+        const income = this.filteredItems.filter(i => i.type === 'income').reduce((sum, i) => sum + i.amount, 0);
+        const expense = this.filteredItems.filter(i => i.type === 'expense').reduce((sum, i) => sum + i.amount, 0);
+
+        if (this.chart) this.chart.destroy();
+
+        this.chart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Gelir', 'Gider'],
+                datasets: [{
+                    data: [income, expense],
+                    backgroundColor: ['#10b981', '#ef4444'],
+                    borderWidth: 0,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: { legend: { display: false } },
+                cutout: '70%'
+            }
+        });
+    }
+
+    showNotification(msg) {
+        console.log(msg); // Basit log, istenirse toast eklenebilir
+    }
+}
+
+// Global instance
+const app = new BudgetApp();
+
+// Global functions for buttons
+function addTransaction() { app.addTransaction(); }
+function clearAll() { 
+    if(confirm('Tüm veriler kalıcı olarak silinecek!')) {
+        localStorage.removeItem('ultraBudgetData_v2');
+        app.items = [];
+        app.updateDisplay();
+    }
+}
+function exportData() {
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(app.items));
+    const downloadAnchorNode = document.createElement('a');
+    downloadAnchorNode.setAttribute("href", dataStr);
+    downloadAnchorNode.setAttribute("download", "butce_yedek_" + new Date().toISOString().split('T')[0] + ".json");
+    downloadAnchorNode.click();
+    downloadAnchorNode.remove();
+}
+function importData() {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.onchange = e => {
+        const file = e.target.files[0];
+        const reader = new FileReader();
+        reader.readAsText(file, 'UTF-8');
+        reader.onload = readerEvent => {
+            try {
+                const content = JSON.parse(readerEvent.target.result);
+                app.items = content;
+                app.saveData();
+                app.updateDisplay();
+                alert('Veriler başarıyla yüklendi!');
+            } catch (err) { alert('Hatalı dosya formatı!'); }
+        }
+    }
+    input.click();
+}
+</script>
+</body>
+</html> 
